@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Developer Portfolio</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Orbitron (display/cyberpunk) + Rajdhani (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    /* ── Tailwind config ─────────────────────────────────────────── */
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            body:    ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            navy:    '#0f172a',   /* main background          */
+            panel:   '#111827',   /* card / section background */
+            edge:    '#1e293b',   /* subtle borders / dividers */
+            neon:    '#a855f7',   /* primary accent — purple   */
+            neonB:   '#3b82f6',   /* secondary accent — blue   */
+            neonC:   '#06b6d4',   /* highlight — cyan          */
+            dim:     '#94a3b8',   /* muted text                */
+          },
+          boxShadow: {
+            neon:  '0 0 18px 2px rgba(168,85,247,0.45)',
+            neonB: '0 0 18px 2px rgba(59,130,246,0.45)',
+            neonC: '0 0 18px 2px rgba(6,182,212,0.45)',
+          },
+          animation: {
+            'float':       'float 6s ease-in-out infinite',
+            'scan':        'scan 3s linear infinite',
+            'glitch':      'glitch 4s infinite',
+            'pulse-neon':  'pulseNeon 2s ease-in-out infinite',
+            'slide-up':    'slideUp 0.7s ease forwards',
+          },
+          keyframes: {
+            float:     { '0%,100%': {transform:'translateY(0)'}, '50%': {transform:'translateY(-12px)'} },
+            scan:      { '0%': {top:'-10%'}, '100%': {top:'110%'} },
+            glitch:    {
+              '0%,90%,100%': {textShadow:'none'},
+              '92%':         {textShadow:'-2px 0 #a855f7, 2px 0 #3b82f6'},
+              '94%':         {textShadow:'2px 0 #a855f7, -2px 0 #06b6d4'},
+              '96%':         {textShadow:'none'},
+            },
+            pulseNeon: { '0%,100%':{opacity:'1'}, '50%':{opacity:'0.5'} },
+            slideUp:   { from:{opacity:'0',transform:'translateY(40px)'}, to:{opacity:'1',transform:'translateY(0)'} },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Global resets & base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise-grain overlay ───────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+    }
+
+    /* ── Grid scanline overlay ─────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(168,85,247,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168,85,247,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── Utility: above overlays ───────────────────────────────────── */
+    .z1 { position: relative; z-index: 1; }
+
+    /* ── Neon text helpers ─────────────────────────────────────────── */
+    .text-neon-glow   { text-shadow: 0 0 20px rgba(168,85,247,0.8), 0 0 40px rgba(168,85,247,0.4); }
+    .text-blue-glow   { text-shadow: 0 0 20px rgba(59,130,246,0.8), 0 0 40px rgba(59,130,246,0.4); }
+    .text-cyan-glow   { text-shadow: 0 0 20px rgba(6,182,212,0.8), 0 0 40px rgba(6,182,212,0.4); }
+
+    /* ── Glowing border card ───────────────────────────────────────── */
+    .card-glow {
+      background: #111827;
+      border: 1px solid rgba(168,85,247,0.25);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .card-glow:hover {
+      border-color: rgba(168,85,247,0.7);
+      box-shadow: 0 0 30px rgba(168,85,247,0.3), inset 0 0 30px rgba(168,85,247,0.05);
+      transform: translateY(-4px);
+    }
+
+    .card-blue {
+      background: #111827;
+      border: 1px solid rgba(59,130,246,0.25);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .card-blue:hover {
+      border-color: rgba(59,130,246,0.7);
+      box-shadow: 0 0 30px rgba(59,130,246,0.3), inset 0 0 30px rgba(59,130,246,0.05);
+      transform: translateY(-4px);
+    }
+
+    /* ── Animated gradient text ────────────────────────────────────── */
+    .grad-text {
+      background: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Neon button ───────────────────────────────────────────────── */
+    .btn-neon {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 28px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em;
+      color: #a855f7;
+      border: 1px solid #a855f7;
+      background: transparent;
+      cursor: pointer;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+      text-decoration: none;
+    }
+    .btn-neon:hover {
+      background: #a855f7;
+      color: #0f172a;
+      box-shadow: 0 0 24px rgba(168,85,247,0.7);
+    }
+    .btn-blue {
+      color: #3b82f6; border-color: #3b82f6;
+    }
+    .btn-blue:hover {
+      background: #3b82f6; color: #0f172a;
+      box-shadow: 0 0 24px rgba(59,130,246,0.7);
+    }
+
+    /* ── Section title underline ───────────────────────────────────── */
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60px; height: 3px;
+      margin-top: 10px;
+      background: linear-gradient(90deg, #a855f7, #3b82f6);
+      border-radius: 2px;
+    }
+
+    /* ── Stat counter card ─────────────────────────────────────────── */
+    .stat-card {
+      position: relative; overflow: hidden;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(168,85,247,0.08), transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ── Video card iframe wrapper ─────────────────────────────────── */
+    .video-wrapper {
+      position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+      border-radius: 4px;
+    }
+    .video-wrapper iframe {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      border: none;
+    }
+
+    /* ── Skill bar ─────────────────────────────────────────────────── */
+    .skill-bar-fill {
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #a855f7, #3b82f6);
+      box-shadow: 0 0 8px rgba(168,85,247,0.6);
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 1.2s cubic-bezier(0.22,1,0.36,1);
+    }
+    .skill-bar-fill.animated { transform: scaleX(1); }
+
+    /* ── Nav active link ───────────────────────────────────────────── */
+    .nav-link {
+      position: relative;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 2px;
+      background: #a855f7;
+      transition: width 0.3s;
+    }
+    .nav-link:hover, .nav-link.active { color: #a855f7; }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+    /* ── Scroll reveal ─────────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Blinking cursor ───────────────────────────────────────────── */
+    .cursor-blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { '0%,100%':{opacity:1} '50%':{opacity:0} }
+
+    /* ── Scrollbar ─────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 3px; }
+
+    /* ── Hero bg blob ──────────────────────────────────────────────── */
+    .hero-blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════
+     NAVIGATION BAR
+     ════════════════════════════════════════════════════════════════ -->
+<nav id="navbar" class="z1 fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+
+    <!-- Logo / brand -->
+    <a href="#hero" class="font-display font-bold text-sm tracking-widest grad-text">
+      DEV<span class="text-white">_</span>PORTFOLIO
+    </a>
+
+    <!-- Desktop nav links -->
+    <div class="hidden md:flex items-center gap-8">
+      <!-- ✏️ ADD / REMOVE NAV LINKS HERE -->
+      <a href="#hero"      class="nav-link">HOME</a>
+      <a href="#portfolio" class="nav-link">WORK</a>
+      <a href="#services"  class="nav-link">SKILLS</a>
+      <a href="#contact"   class="nav-link">CONTACT</a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button id="menuBtn" class="md:hidden text-neon p-1" aria-label="Open menu">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile dropdown -->
+  <div id="mobileMenu" class="hidden md:hidden bg-panel border-t border-edge px-6 pb-4">
+    <a href="#hero"      class="nav-link block py-2">HOME</a>
+    <a href="#portfolio" class="nav-link block py-2">WORK</a>
+    <a href="#services"  class="nav-link block py-2">SKILLS</a>
+    <a href="#contact"   class="nav-link block py-2">CONTACT</a>
+  </div>
+</nav>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     HERO SECTION
+     ════════════════════════════════════════════════════════════════ -->
+<section id="hero" class="relative min-h-screen flex items-center overflow-hidden pt-20">
+
+  <!-- Decorative background blobs -->
+  <div class="hero-blob w-96 h-96 bg-purple-700 opacity-20 top-[-80px] left-[-100px]" style="animation: float 8s ease-in-out infinite;"></div>
+  <div class="hero-blob w-80 h-80 bg-blue-600 opacity-15 bottom-[10%] right-[-60px]" style="animation: float 10s ease-in-out infinite 2s;"></div>
+
+  <div class="z1 max-w-6xl mx-auto px-6 py-20 w-full">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+
+      <!-- ── Left: text content ── -->
+      <div class="space-y-6">
+
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 border border-purple-500/40 rounded-sm bg-purple-500/10 text-xs font-display text-purple-400 tracking-widest">
+          <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse-neon"></span>
+          AVAILABLE FOR HIRE
+        </div>
+
+        <!-- Main heading — ✏️ CHANGE YOUR TITLE HERE -->
+        <h1 class="font-display font-black leading-tight">
+          <span class="text-white block text-4xl md:text-5xl lg:text-6xl">ROBLOX</span>
+          <span class="grad-text block text-4xl md:text-5xl lg:text-6xl animate-glitch">DEVELOPER</span>
+          <span class="text-white block text-2xl md:text-3xl lg:text-4xl font-medium">&amp; SCRIPTER<span class="cursor-blink text-purple-400">_</span></span>
+        </h1>
+
+        <!-- Bio — ✏️ CHANGE YOUR BIO HERE -->
+        <p class="text-dim leading-relaxed max-w-lg text-lg">
+          Experienced Roblox developer specialising in <span class="text-purple-400 font-semibold">Luau scripting</span>,
+          advanced systems design, and polished UI/UX. I turn complex ideas into smooth,
+          scalable game experiences — from datastores to shop systems, every line of code
+          built to perform.
+        </p>
+
+        <!-- CTA buttons -->
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a href="#portfolio" class="btn-neon">VIEW MY WORK</a>
+          <a href="#contact"   class="btn-neon btn-blue">GET IN TOUCH</a>
+        </div>
+      </div>
+
+      <!-- ── Right: stat cards ── -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <!-- ✏️ STAT CARD 1 — change number & label below -->
+        <div class="stat-card card-glow rounded p-6 space-y-2">
+          <p class="font-display text-xs text-purple-400 tracking-widest">EARNINGS</p>
+          <p id="counter1" class="font-display font-black text-4xl text-white text-neon-glow" data-target="300">0</p>
+          <p class="font-display text-2xl text-purple-400 -mt-2">K+ ROBUX</p>
+          <p class="text-dim text-sm">Total Robux earned across commissions &amp; projects.</p>
+        </div>
+
+        <!-- ✏️ STAT CARD 2 — change number & label below -->
+        <div class="stat-card card-blue rounded p-6 space-y-2 sm:mt-6">
+          <p class="font-display text-xs text-blue-400 tracking-widest">PROJECTS</p>
+          <p id="counter2" class="font-display font-black text-4xl text-white text-blue-glow" data-target="70">0</p>
+          <p class="font-display text-2xl text-blue-400 -mt-2">+ COMPLETED</p>
+          <p class="text-dim text-sm">Successful tasks &amp; systems delivered to clients.</p>
+        </div>
+
+        <!-- Decorative info tile -->
+        <div class="sm:col-span-2 card-glow rounded p-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          </div>
+          <!-- ✏️ CHANGE TAGLINE HERE -->
+          <p class="text-sm text-dim"><span class="text-white font-semibold">5-star reputation</span> — trusted by game studios &amp; solo developers worldwide.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom gradient fade into next section -->
+  <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-navy to-transparent pointer-events-none"></div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     PORTFOLIO / SHOWCASE SECTION
+     ════════════════════════════════════════════════════════════════ -->
+<section id="portfolio" class="z1 py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Section header -->
+    <div class="reveal mb-14">
+      <p class="font-display text-xs text-purple-400 tracking-widest mb-2">// MY WORK</p>
+      <h2 class="font-display font-bold text-3xl md:text-4xl text-white section-title">FEATURED PROJECTS</h2>
+      <p class="text-dim mt-4 max-w-xl">Watch these systems, UIs, and scripts in action. Each video showcases a real commission delivered to a client.</p>
+    </div>
+
+    <!-- ✏️ VIDEO GRID — to add/remove a project, copy/remove a card block below -->
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- ── Project Card 1 ── -->
+      <!-- ✏️ Change: src URL, title, description, tag -->
+      <div class="reveal card-glow rounded-lg overflow-hidden">
+        <div class="video-wrapper">
+          <iframe
+            src="https://www.youtube.com/embed/vGCRKEhnDx4"
+            title="Advanced Shop System"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="p-5 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-xs text-purple-400 bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 rounded-sm">UI/UX</span>
+          </div>
+          <h3 class="font-display font-bold text-white text-lg">Advanced Shop System</h3>
+          <p class="text-dim text-sm leading-relaxed">
+            A fully-featured in-game shop with dynamic item loading, currency integration, and a sleek animated UI built entirely in Luau.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Project Card 2 ── -->
+      <!-- ✏️ Change: src URL, title, description, tag -->
+      <div class="reveal card-glow rounded-lg overflow-hidden" style="transition-delay:0.1s">
+        <div class="video-wrapper">
+          <iframe
+            src="https://www.youtube.com/embed/4V12T1ZkYbo"
+            title="Datastore & Inventory System"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="p-5 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-xs text-blue-400 bg-blue-500/10 border border-blue-500/30 px-2 py-0.5 rounded-sm">SCRIPTING</span>
+          </div>
+          <h3 class="font-display font-bold text-white text-lg">Datastore &amp; Inventory</h3>
+          <p class="text-dim text-sm leading-relaxed">
+            Persistent player data with a robust DataStore2 backend, equipped with an inventory system supporting stacking, sorting, and drag-and-drop.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Project Card 3 ── -->
+      <!-- ✏️ Change: src URL, title, description, tag -->
+      <div class="reveal card-glow rounded-lg overflow-hidden" style="transition-delay:0.15s">
+        <div class="video-wrapper">
+          <iframe
+            src="https://www.youtube.com/embed/qe4NCXlUm3c"
+            title="Combat System"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="p-5 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-xs text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-sm">SYSTEMS</span>
+          </div>
+          <h3 class="font-display font-bold text-white text-lg">Combat &amp; Ability System</h3>
+          <p class="text-dim text-sm leading-relaxed">
+            Server-authoritative combat framework featuring hitboxes, cooldown management, VFX integration, and networked animations for smooth gameplay.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Project Card 4 ── -->
+      <!-- ✏️ Change: src URL, title, description, tag -->
+      <div class="reveal card-glow rounded-lg overflow-hidden" style="transition-delay:0.2s">
+        <div class="video-wrapper">
+          <iframe
+            src="https://www.youtube.com/embed/VoWMi-oQNRw"
+            title="Game UI Overhaul"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="p-5 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-xs text-purple-400 bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 rounded-sm">UI/UX</span>
+          </div>
+          <h3 class="font-display font-bold text-white text-lg">Full Game UI Overhaul</h3>
+          <p class="text-dim text-sm leading-relaxed">
+            Complete redesign of a game's HUD, menus, and notification system — with tween-driven animations, responsive layouts, and mobile support.
+          </p>
+        </div>
+      </div>
+
+    </div><!-- end grid -->
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     SERVICES & SKILLS SECTION
+     ════════════════════════════════════════════════════════════════ -->
+<section id="services" class="z1 py-24 px-6 bg-panel/50">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Section header -->
+    <div class="reveal mb-14">
+      <p class="font-display text-xs text-purple-400 tracking-widest mb-2">// WHAT I DO</p>
+      <h2 class="font-display font-bold text-3xl md:text-4xl text-white section-title">SERVICES &amp; SKILLS</h2>
+      <p class="text-dim mt-4 max-w-xl">From complex backend systems to pixel-perfect UIs — here's what I bring to your project.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12">
+
+      <!-- ── Left: Service cards ── -->
+      <!-- ✏️ TO ADD/REMOVE A SERVICE: copy or delete a service card block -->
+      <div class="space-y-4">
+
+        <!-- Service 1 -->
+        <div class="reveal card-glow rounded-lg p-5 flex gap-4 items-start">
+          <div class="w-10 h-10 rounded bg-purple-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <!-- Icon: code -->
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <!-- ✏️ CHANGE SERVICE NAME & DESCRIPTION -->
+            <h3 class="font-display font-bold text-white text-base">Luau Scripting</h3>
+            <p class="text-dim text-sm mt-1 leading-relaxed">Clean, optimised Luau code — server/client architecture, RemoteEvents, ModuleScripts, and everything in between.</p>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="reveal card-blue rounded-lg p-5 flex gap-4 items-start" style="transition-delay:0.05s">
+          <div class="w-10 h-10 rounded bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <!-- Icon: layout/UI -->
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">UI/UX Design</h3>
+            <p class="text-dim text-sm mt-1 leading-relaxed">Immersive, animated interfaces built with ScreenGui — menus, HUDs, shop screens, leaderboards, and more.</p>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="reveal card-glow rounded-lg p-5 flex gap-4 items-start" style="transition-delay:0.1s">
+          <div class="w-10 h-10 rounded bg-purple-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <!-- Icon: database -->
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7c0-1.657 3.582-3 8-3s8 1.343 8 3M4 7v5c0 1.657 3.582 3 8 3s8-1.343 8-3V7M4 12v5c0 1.657 3.582 3 8 3s8-1.343 8-3v-5"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Datastore Systems</h3>
+            <p class="text-dim text-sm mt-1 leading-relaxed">Reliable player data persistence using DataStore2 or ProfileService — with session locking &amp; automatic retries.</p>
+          </div>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="reveal card-blue rounded-lg p-5 flex gap-4 items-start" style="transition-delay:0.15s">
+          <div class="w-10 h-10 rounded bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <!-- Icon: bolt/performance -->
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Game Optimisation</h3>
+            <p class="text-dim text-sm mt-1 leading-relaxed">Profiling scripts, reducing memory usage, fixing network spam, and smoothing out frame-rate drops for production games.</p>
+          </div>
+        </div>
+
+        <!-- Service 5 -->
+        <div class="reveal card-glow rounded-lg p-5 flex gap-4 items-start" style="transition-delay:0.2s">
+          <div class="w-10 h-10 rounded bg-purple-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <!-- Icon: bug/wrench -->
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 0a2 2 0 100-4 2 2 0 000 4zm-7 9a7 7 0 1114 0H5z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Bug Fixing &amp; Refactoring</h3>
+            <p class="text-dim text-sm mt-1 leading-relaxed">Diagnosing and resolving bugs in existing games, plus refactoring messy legacy code into clean, maintainable modules.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Right: Skill bars ── -->
+      <!-- ✏️ TO ADJUST A SKILL LEVEL: change the data-width value (0–100) -->
+      <div class="space-y-6 self-start">
+        <p class="font-display text-xs text-purple-400 tracking-widest">PROFICIENCY</p>
+
+        <!-- Skill bars list -->
+        <div class="space-y-5" id="skillBars">
+
+          <!-- ✏️ SKILL 1 -->
+          <div class="reveal">
+            <div class="flex justify-between mb-1">
+              <span class="font-display text-sm text-white">Luau / Scripting</span>
+              <span class="font-display text-sm text-purple-400">95%</span>
+            </div>
+            <div class="h-1.5 bg-edge rounded-full overflow-hidden">
+              <div class="skill-bar-fill" data-width="0.95"></div>
+            </div>
+          </div>
+
+          <!-- ✏️ SKILL 2 -->
+          <div class="reveal" style="transition-delay:0.05s">
+            <div class="flex justify-between mb-1">
+              <span class="font-display text-sm text-white">UI / ScreenGui</span>
+              <span class="font-display text-sm text-blue-400">90%</span>
+            </div>
+            <div class="h-1.5 bg-edge rounded-full overflow-hidden">
+              <div class="skill-bar-fill" data-width="0.90"></div>
+            </div>
+          </div>
+
+          <!-- ✏️ SKILL 3 -->
+          <div class="reveal" style="transition-delay:0.1s">
+            <div class="flex justify-between mb-1">
+              <span class="font-display text-sm text-white">DataStore Systems</span>
+              <span class="font-display text-sm text-purple-400">88%</span>
+            </div>
+            <div class="h-1.5 bg-edge rounded-full overflow-hidden">
+              <div class="skill-bar-fill" data-width="0.88"></div>
+            </div>
+          </div>
+
+          <!-- ✏️ SKILL 4 -->
+          <div class="reveal" style="transition-delay:0.15s">
+            <div class="flex justify-between mb-1">
+              <span class="font-display text-sm text-white">Game Optimisation</span>
+              <span class="font-display text-sm text-blue-400">85%</span>
+            </div>
+            <div class="h-1.5 bg-edge rounded-full overflow-hidden">
+              <div class="skill-bar-fill" data-width="0.85"></div>
+            </div>
+          </div>
+
+          <!-- ✏️ SKILL 5 -->
+          <div class="reveal" style="transition-delay:0.2s">
+            <div class="flex justify-between mb-1">
+              <span class="font-display text-sm text-white">Bug Fixing / Debugging</span>
+              <span class="font-display text-sm text-purple-400">92%</span>
+            </div>
+            <div class="h-1.5 bg-edge rounded-full overflow-hidden">
+              <div class="skill-bar-fill" data-width="0.92"></div>
+            </div>
+          </div>
+
+          <!-- ✏️ SKILL 6 -->
+          <div class="reveal" style="transition-delay:0.25s">
+            <div class="flex justify-between mb-1">
+              <span class="font-display text-sm text-white">Animation / Tweening</span>
+              <span class="font-display text-sm text-blue-400">80%</span>
+            </div>
+            <div class="h-1.5 bg-edge rounded-full overflow-hidden">
+              <div class="skill-bar-fill" data-width="0.80"></div>
+            </div>
+          </div>
+
+        </div><!-- end skill bars -->
+
+        <!-- Tech tag cloud -->
+        <div class="reveal pt-4 flex flex-wrap gap-2">
+          <!-- ✏️ ADD/REMOVE TAGS HERE -->
+          <span class="font-display text-xs text-purple-300 bg-purple-500/10 border border-purple-500/30 px-3 py-1 rounded-sm">Luau</span>
+          <span class="font-display text-xs text-blue-300 bg-blue-500/10 border border-blue-500/30 px-3 py-1 rounded-sm">Roblox Studio</span>
+          <span class="font-display text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 rounded-sm">ProfileService</span>
+          <span class="font-display text-xs text-purple-300 bg-purple-500/10 border border-purple-500/30 px-3 py-1 rounded-sm">DataStore2</span>
+          <span class="font-display text-xs text-blue-300 bg-blue-500/10 border border-blue-500/30 px-3 py-1 rounded-sm">RemoteEvents</span>
+          <span class="font-display text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 rounded-sm">TweenService</span>
+          <span class="font-display text-xs text-purple-300 bg-purple-500/10 border border-purple-500/30 px-3 py-1 rounded-sm">ModuleScripts</span>
+          <span class="font-display text-xs text-blue-300 bg-blue-500/10 border border-blue-500/30 px-3 py-1 rounded-sm">ScreenGui</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     CONTACT SECTION
+     ════════════════════════════════════════════════════════════════ -->
+<section id="contact" class="z1 py-24 px-6">
+  <div class="max-w-3xl mx-auto text-center space-y-8">
+
+    <!-- Section header -->
+    <div class="reveal">
+      <p class="font-display text-xs text-purple-400 tracking-widest mb-2">// LET'S BUILD</p>
+      <h2 class="font-display font-bold text-3xl md:text-4xl text-white">GET IN TOUCH</h2>
+      <div class="w-16 h-0.5 bg-gradient-to-r from-purple-500 to-blue-500 mx-auto mt-3"></div>
+    </div>
+
+    <!-- Intro copy — ✏️ CHANGE TEXT HERE -->
+    <p class="reveal text-dim text-lg leading-relaxed max-w-xl mx-auto">
+      Have a project in mind? Whether it's a full system build, a UI overhaul, or just a quick bug fix —
+      I'm ready to help. Reach out on Discord and let's talk.
+    </p>
+
+    <!-- Contact card -->
+    <div class="reveal card-glow rounded-lg p-8 max-w-md mx-auto space-y-6">
+
+      <!-- Discord contact — ✏️ CHANGE DISCORD USERNAME HERE -->
+      <div class="flex items-center gap-4 justify-center">
+        <!-- Discord icon -->
+        <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
+          <svg class="w-6 h-6 text-indigo-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+        </div>
+        <div class="text-left">
+          <p class="font-display text-xs text-dim tracking-widest">DISCORD</p>
+          <!-- ✏️ CHANGE YOUR DISCORD USERNAME HERE -->
+          <p class="font-display font-bold text-white text-xl">gamarjobaaaa</p>
+        </div>
+      </div>
+
+      <div class="border-t border-edge"></div>
+
+      <!-- Copy Discord button -->
+      <button
+        id="copyDiscordBtn"
+        onclick="copyDiscord()"
+        class="btn-neon w-full justify-center"
+        style="clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%)">
+        <!-- ✏️ CHANGE DISCORD USERNAME IN copyDiscord() FUNCTION BELOW TOO -->
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+        </svg>
+        COPY USERNAME
+      </button>
+
+    </div>
+
+    <!-- Extra note — ✏️ CHANGE AVAILABILITY TEXT HERE -->
+    <p class="reveal text-dim text-sm">
+      Typically respond within <span class="text-purple-400 font-semibold">24 hours</span>. Commissions open.
+    </p>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════════════ -->
+<footer class="z1 border-t border-edge py-8 px-6">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <p class="font-display text-xs text-dim tracking-widest">
+      <!-- ✏️ CHANGE FOOTER BRAND NAME HERE -->
+      DEV_PORTFOLIO — ROBLOX DEVELOPER
+    </p>
+    <p class="font-display text-xs text-dim">
+      Built with <span class="text-purple-400">♦</span> Tailwind CSS &amp; Vanilla JS
+    </p>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ════════════════════════════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────────────────────────────
+   1. NAVBAR: add frosted-glass background on scroll
+   ────────────────────────────────────────────────────────────────── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 40) {
+    navbar.classList.add('bg-navy/90', 'backdrop-blur-md', 'border-b', 'border-edge');
+  } else {
+    navbar.classList.remove('bg-navy/90', 'backdrop-blur-md', 'border-b', 'border-edge');
+  }
+});
+
+/* ──────────────────────────────────────────────────────────────────
+   2. MOBILE MENU toggle
+   ────────────────────────────────────────────────────────────────── */
+document.getElementById('menuBtn').addEventListener('click', () => {
+  const menu = document.getElementById('mobileMenu');
+  menu.classList.toggle('hidden');
+});
+
+// Close mobile menu when a link is clicked
+document.querySelectorAll('#mobileMenu a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.add('hidden');
+  });
+});
+
+/* ──────────────────────────────────────────────────────────────────
+   3. SCROLL REVEAL — animates elements with class "reveal"
+   ────────────────────────────────────────────────────────────────── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ──────────────────────────────────────────────────────────────────
+   4. STAT COUNTERS — animates numbers from 0 to target value
+   ────────────────────────────────────────────────────────────────── */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target, 10);  // ✏️ target comes from data-target attr
+  const duration = 2000;  // ms
+  const stepTime = 16;    // ~60fps
+  const steps = duration / stepTime;
+  const increment = target / steps;
+  let current = 0;
+
+  const timer = setInterval(() => {
+    current += increment;
+    if (current >= target) {
+      current = target;
+      clearInterval(timer);
+    }
+    el.textContent = Math.floor(current);
+  }, stepTime);
+}
+
+// Trigger counters when they enter the viewport
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !entry.target.dataset.counted) {
+      entry.target.dataset.counted = '1';
+      animateCounter(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+
+/* ──────────────────────────────────────────────────────────────────
+   5. SKILL BARS — animate fill width when in view
+   ────────────────────────────────────────────────────────────────── */
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const bar = entry.target;
+      // The data-width is a decimal (0–1), used as scaleX
+      bar.style.transform = `scaleX(${bar.dataset.width})`;
+      bar.classList.add('animated');
+      barObserver.unobserve(bar);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.skill-bar-fill').forEach(bar => barObserver.observe(bar));
+
+/* ──────────────────────────────────────────────────────────────────
+   6. COPY DISCORD USERNAME to clipboard
+   ────────────────────────────────────────────────────────────────── */
+function copyDiscord() {
+  // ✏️ CHANGE YOUR DISCORD USERNAME HERE
+  const username = 'gamarjobaaaa';
+  navigator.clipboard.writeText(username).then(() => {
+    const btn = document.getElementById('copyDiscordBtn');
+    const original = btn.innerHTML;
+    btn.innerHTML = `
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+      </svg>
+      COPIED!`;
+    btn.style.background = '#a855f7';
+    btn.style.color = '#0f172a';
+    setTimeout(() => {
+      btn.innerHTML = original;
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 2000);
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   7. ACTIVE NAV LINK — highlight based on scroll position
+   ────────────────────────────────────────────────────────────────── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+
+const activeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + entry.target.id) {
+          link.classList.add('active');
+        }
+      });
+    }
+  });
+}, { threshold: 0.4 });
+
+sections.forEach(sec => activeObserver.observe(sec));
+</script>
+
+</body>
+</html>
